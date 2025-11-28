@@ -1,0 +1,171 @@
+import React, { useState, useEffect } from 'react';
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ArrowLeftRight, Lightbulb } from 'lucide-react';
+
+const SERVICES = [
+  { cat: "Plumber", name: "Drain Cleaning", avg: 160, min: 100, max: 400 },
+  { cat: "Plumber", name: "Water Heater Install", avg: 1400, min: 900, max: 2500 },
+  { cat: "Plumber", name: "Leak Repair", avg: 220, min: 75, max: 450 },
+  { cat: "Plumber", name: "Toilet Repair", avg: 210, min: 120, max: 450 },
+  { cat: "Plumber", name: "Pipe Replacement", avg: 1200, min: 500, max: 4000 },
+  { cat: "Electrician", name: "Breaker Replacement", avg: 180, min: 120, max: 350 },
+  { cat: "Electrician", name: "Outlet Install", avg: 160, min: 95, max: 280 },
+  { cat: "Electrician", name: "Ceiling Fan Install", avg: 220, min: 120, max: 450 },
+  { cat: "HVAC", name: "AC Repair", avg: 350, min: 180, max: 600 },
+  { cat: "HVAC", name: "Full System Install", avg: 6500, min: 4000, max: 12000 },
+  { cat: "HVAC", name: "Thermostat Install", avg: 220, min: 120, max: 450 },
+  { cat: "Roofing", name: "Roof Patch Repair", avg: 400, min: 200, max: 1000 },
+  { cat: "Roofing", name: "Full Replacement", avg: 9500, min: 5000, max: 20000 },
+  { cat: "Handyman", name: "Door Install", avg: 210, min: 120, max: 400 },
+  { cat: "Handyman", name: "Drywall Repair", avg: 300, min: 150, max: 700 },
+  { cat: "Handyman", name: "TV Mounting", avg: 150, min: 80, max: 350 },
+  { cat: "Pest Control", name: "Termite Treatment", avg: 600, min: 300, max: 1200 },
+  { cat: "Pest Control", name: "Rodent Removal", avg: 350, min: 200, max: 600 },
+  { cat: "Pest Control", name: "General Pest Treatment", avg: 180, min: 120, max: 350 },
+];
+
+const CATEGORIES = ["Plumber", "Electrician", "HVAC", "Roofing", "Handyman", "Pest Control"];
+
+export default function ServiceCompare({ userCity, modifier }) {
+  const [category, setCategory] = useState("Plumber");
+  const [serviceA, setServiceA] = useState("");
+  const [serviceB, setServiceB] = useState("");
+  const [comparison, setComparison] = useState(null);
+
+  const categoryServices = SERVICES.filter(s => s.cat === category);
+
+  useEffect(() => {
+    setServiceA("");
+    setServiceB("");
+    setComparison(null);
+  }, [category]);
+
+  const handleCompare = () => {
+    if (serviceA === serviceB) {
+      setComparison({ error: "Pick two different services to compare." });
+      return;
+    }
+
+    const a = SERVICES.find(s => s.name === serviceA);
+    const b = SERVICES.find(s => s.name === serviceB);
+    if (!a || !b) return;
+
+    const data = [a, b].map(s => ({
+      name: s.name,
+      cat: s.cat,
+      avg: Math.round(s.avg * modifier),
+      min: Math.round(s.min * modifier),
+      max: Math.round(s.max * modifier),
+    }));
+
+    setComparison({ data });
+  };
+
+  return (
+    <Card className="bg-white border-0 shadow-md">
+      <CardHeader className="pb-4">
+        <CardTitle className="flex items-center gap-2 text-xl font-semibold">
+          <ArrowLeftRight className="w-5 h-5 text-blue-600" />
+          Compare Two Services Side-by-Side
+        </CardTitle>
+        <p className="text-sm text-gray-500 mt-1">
+          Use this to explain price differences (great for SEO blog content too).
+        </p>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-gray-700">Category</label>
+            <Select value={category} onValueChange={setCategory}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {CATEGORIES.map(c => (
+                  <SelectItem key={c} value={c}>{c}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-gray-700">Service A</label>
+            <Select value={serviceA} onValueChange={setServiceA}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select..." />
+              </SelectTrigger>
+              <SelectContent>
+                {categoryServices.map(s => (
+                  <SelectItem key={s.name} value={s.name}>{s.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-gray-700">Service B</label>
+            <Select value={serviceB} onValueChange={setServiceB}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select..." />
+              </SelectTrigger>
+              <SelectContent>
+                {categoryServices.map(s => (
+                  <SelectItem key={s.name} value={s.name}>{s.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        
+        <Button 
+          onClick={handleCompare}
+          className="bg-blue-600 hover:bg-blue-700"
+          disabled={!serviceA || !serviceB}
+        >
+          Compare
+        </Button>
+        
+        {comparison?.error && (
+          <p className="text-sm text-gray-500">{comparison.error}</p>
+        )}
+        
+        {comparison?.data && (
+          <div className="mt-4">
+            <div className="overflow-x-auto rounded-lg border border-gray-200">
+              <Table>
+                <TableHeader>
+                  <TableRow className="bg-gray-50">
+                    <TableHead className="font-semibold">Service</TableHead>
+                    <TableHead className="font-semibold">Category</TableHead>
+                    <TableHead className="font-semibold">Average in {userCity}</TableHead>
+                    <TableHead className="font-semibold">Typical Range</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {comparison.data.map((item, i) => (
+                    <TableRow key={i}>
+                      <TableCell className="font-medium">{item.name}</TableCell>
+                      <TableCell>{item.cat}</TableCell>
+                      <TableCell className="text-blue-600 font-semibold">${item.avg}</TableCell>
+                      <TableCell>${item.min} – ${item.max}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+            
+            <div className="mt-4 p-4 bg-amber-50 rounded-lg border border-amber-100 flex items-start gap-3">
+              <Lightbulb className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+              <p className="text-sm text-amber-800">
+                <strong>Tip:</strong> You can turn this comparison into blog content like "{comparison.data[0].name} vs {comparison.data[1].name} – which do you really need in {userCity}?"
+              </p>
+            </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

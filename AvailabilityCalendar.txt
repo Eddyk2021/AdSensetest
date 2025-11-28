@@ -1,0 +1,96 @@
+import React, { useState, useMemo } from 'react';
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Calendar as CalendarIcon } from 'lucide-react';
+
+export default function AvailabilityCalendar({ userCity }) {
+  const [selectedDate, setSelectedDate] = useState(null);
+  
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  
+  const calendarData = useMemo(() => {
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+    const startWeekday = firstDay.getDay();
+    const totalDays = lastDay.getDate();
+    const monthName = firstDay.toLocaleString(undefined, { month: 'long', year: 'numeric' });
+    
+    return { startWeekday, totalDays, monthName };
+  }, [year, month]);
+
+  const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  
+  const handleDayClick = (day) => {
+    const date = new Date(year, month, day);
+    setSelectedDate(date);
+  };
+
+  return (
+    <Card className="bg-white border-0 shadow-md">
+      <CardHeader className="pb-4">
+        <CardTitle className="flex items-center gap-2 text-xl font-semibold">
+          <CalendarIcon className="w-5 h-5 text-blue-600" />
+          Plumber Availability Calendar
+        </CardTitle>
+        <p className="text-sm text-gray-500 mt-1">
+          Helps visitors plan – you can later replace this with real booking if you want.
+        </p>
+      </CardHeader>
+      <CardContent>
+        <p className="text-sm text-gray-600 mb-4">
+          {calendarData.monthName} – plumbers typically book Monday–Saturday, 8am–6pm.
+        </p>
+        
+        {/* Weekday headers */}
+        <div className="grid grid-cols-7 gap-1 mb-2">
+          {weekdays.map(day => (
+            <div key={day} className="text-center text-xs font-medium text-gray-500 uppercase py-2">
+              {day}
+            </div>
+          ))}
+        </div>
+        
+        {/* Calendar grid */}
+        <div className="grid grid-cols-7 gap-1">
+          {/* Empty cells for days before the first of the month */}
+          {Array.from({ length: calendarData.startWeekday }).map((_, i) => (
+            <div key={`empty-${i}`} className="p-2" />
+          ))}
+          
+          {/* Day cells */}
+          {Array.from({ length: calendarData.totalDays }).map((_, i) => {
+            const day = i + 1;
+            const isToday = day === now.getDate();
+            const isSelected = selectedDate && selectedDate.getDate() === day;
+            
+            return (
+              <button
+                key={day}
+                onClick={() => handleDayClick(day)}
+                className={`
+                  p-2 text-sm rounded-lg transition-all duration-200 border
+                  ${isSelected 
+                    ? 'bg-blue-600 text-white border-blue-600' 
+                    : isToday 
+                      ? 'border-blue-600 text-blue-600 hover:bg-blue-50' 
+                      : 'border-transparent hover:bg-gray-100 text-gray-700'}
+                `}
+              >
+                {day}
+              </button>
+            );
+          })}
+        </div>
+        
+        {/* Selected day info */}
+        {selectedDate && (
+          <div className="mt-4 p-3 bg-blue-50 rounded-lg text-sm text-gray-600">
+            For {userCity}, plumbers are usually available {selectedDate.toLocaleDateString()} between 8am and 6pm. 
+            Call local providers to confirm exact times.
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

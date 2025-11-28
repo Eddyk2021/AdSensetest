@@ -1,0 +1,22 @@
+{
+  "name": "City",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "City name with state (e.g., New York, NY)"
+    },
+    "cost_modifier": {
+      "type": "number",
+      "description": "Price modifier for this city (1.0 = average, 1.35 = high cost, 0.85 = low cost)"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether this city is available for selection"
+    }
+  },
+  "required": [
+    "name"
+  ]
+}

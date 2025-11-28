@@ -1,0 +1,54 @@
+import React, { useEffect, useRef } from 'react';
+
+const AD_SLOTS = {
+  1: "3825907397",
+  2: "1199744050",
+  3: "1961343141",
+  4: "7202045626",
+  5: "9648261478",
+  6: "4575882284",
+  7: "4947417370",
+  8: "3825907397",
+};
+
+export default function AdSense({ slot = 1 }) {
+  const adRef = useRef(null);
+  const isLoaded = useRef(false);
+
+  useEffect(() => {
+    // Load AdSense script only once
+    if (!document.querySelector('script[src*="adsbygoogle"]')) {
+      const script = document.createElement('script');
+      script.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8797978304327078";
+      script.async = true;
+      script.crossOrigin = "anonymous";
+      document.head.appendChild(script);
+    }
+
+    // Push ad after component mounts
+    if (!isLoaded.current && adRef.current) {
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+        isLoaded.current = true;
+      } catch (e) {
+        console.log('AdSense error:', e);
+      }
+    }
+  }, []);
+
+  const adSlot = AD_SLOTS[slot] || AD_SLOTS[1];
+
+  return (
+    <div className="my-4">
+      <ins
+        ref={adRef}
+        className="adsbygoogle"
+        style={{ display: 'block', margin: '15px 0' }}
+        data-ad-client="ca-pub-8797978304327078"
+        data-ad-slot={adSlot}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
+    </div>
+  );
+}

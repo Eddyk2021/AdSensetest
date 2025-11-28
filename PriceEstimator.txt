@@ -1,0 +1,132 @@
+import React, { useState } from 'react';
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Calculator, DollarSign } from 'lucide-react';
+
+const SERVICES = [
+  { cat: "Plumber", name: "Drain Cleaning", avg: 160, min: 100, max: 400 },
+  { cat: "Plumber", name: "Water Heater Install", avg: 1400, min: 900, max: 2500 },
+  { cat: "Plumber", name: "Leak Repair", avg: 220, min: 75, max: 450 },
+  { cat: "Plumber", name: "Toilet Repair", avg: 210, min: 120, max: 450 },
+  { cat: "Plumber", name: "Pipe Replacement", avg: 1200, min: 500, max: 4000 },
+  { cat: "Electrician", name: "Breaker Replacement", avg: 180, min: 120, max: 350 },
+  { cat: "Electrician", name: "Outlet Install", avg: 160, min: 95, max: 280 },
+  { cat: "Electrician", name: "Ceiling Fan Install", avg: 220, min: 120, max: 450 },
+  { cat: "HVAC", name: "AC Repair", avg: 350, min: 180, max: 600 },
+  { cat: "HVAC", name: "Full System Install", avg: 6500, min: 4000, max: 12000 },
+  { cat: "HVAC", name: "Thermostat Install", avg: 220, min: 120, max: 450 },
+  { cat: "Roofing", name: "Roof Patch Repair", avg: 400, min: 200, max: 1000 },
+  { cat: "Roofing", name: "Full Replacement", avg: 9500, min: 5000, max: 20000 },
+  { cat: "Handyman", name: "Door Install", avg: 210, min: 120, max: 400 },
+  { cat: "Handyman", name: "Drywall Repair", avg: 300, min: 150, max: 700 },
+  { cat: "Handyman", name: "TV Mounting", avg: 150, min: 80, max: 350 },
+  { cat: "Pest Control", name: "Termite Treatment", avg: 600, min: 300, max: 1200 },
+  { cat: "Pest Control", name: "Rodent Removal", avg: 350, min: 200, max: 600 },
+  { cat: "Pest Control", name: "General Pest Treatment", avg: 180, min: 120, max: 350 },
+];
+
+const URGENCY_OPTIONS = [
+  { value: "1", label: "Flexible (2–5 days)" },
+  { value: "1.15", label: "Standard (within 48 hours)" },
+  { value: "1.35", label: "Same-day" },
+  { value: "1.6", label: "Emergency / after-hours" },
+];
+
+export default function PriceEstimator({ userCity, modifier }) {
+  const [selectedService, setSelectedService] = useState(null);
+  const [urgency, setUrgency] = useState("1");
+  const [estimate, setEstimate] = useState(null);
+
+  const handleEstimate = () => {
+    const service = SERVICES.find(s => s.name === selectedService);
+    if (!service) return;
+    
+    const urgencyFactor = parseFloat(urgency);
+    const baseAvg = service.avg * modifier;
+    const est = Math.round(baseAvg * urgencyFactor);
+    const low = Math.round(service.min * modifier * urgencyFactor);
+    const high = Math.round(service.max * modifier * urgencyFactor);
+    
+    setEstimate({ service, est, low, high });
+  };
+
+  return (
+    <Card className="bg-white border-0 shadow-md">
+      <CardHeader className="pb-4">
+        <CardTitle className="flex items-center gap-2 text-xl font-semibold">
+          <Calculator className="w-5 h-5 text-blue-600" />
+          Job Price Estimator
+        </CardTitle>
+        <p className="text-sm text-gray-500 mt-1">
+          Estimates based on service average in your city and urgency.
+        </p>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-gray-700">Select service</label>
+            <Select value={selectedService || ""} onValueChange={setSelectedService}>
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Choose a service..." />
+              </SelectTrigger>
+              <SelectContent>
+                {SERVICES.map(s => (
+                  <SelectItem key={s.name} value={s.name}>
+                    {s.name} ({s.cat})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-gray-700">Urgency</label>
+            <Select value={urgency} onValueChange={setUrgency}>
+              <SelectTrigger className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {URGENCY_OPTIONS.map(opt => (
+                  <SelectItem key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        
+        <Button 
+          onClick={handleEstimate}
+          className="bg-blue-600 hover:bg-blue-700"
+          disabled={!selectedService}
+        >
+          Estimate Price
+        </Button>
+        
+        {estimate && (
+          <div className="mt-4 p-5 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl border border-blue-100">
+            <div className="flex items-center gap-2 mb-3">
+              <DollarSign className="w-5 h-5 text-blue-600" />
+              <span className="font-semibold text-gray-900">Estimated price in {userCity}</span>
+            </div>
+            <p className="text-sm text-gray-600 mb-2">
+              Service: {estimate.service.name} ({estimate.service.cat})
+            </p>
+            <p className="text-sm text-gray-600 mb-3">
+              Urgency factor applied.
+            </p>
+            <p className="text-3xl font-bold text-blue-600 mb-2">
+              ${estimate.est}
+            </p>
+            <p className="text-sm text-gray-500">
+              Likely range based on your urgency: ${estimate.low} – ${estimate.high}. 
+              This is an estimate only – actual quotes may vary.
+            </p>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
